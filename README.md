@@ -163,3 +163,33 @@ npm install
 npm run dev
 ```
 Frontend will be available at `http://localhost:3000`.
+
+
+---
+
+## Deployment & Production Configuration
+
+### Architecture Overview
+- **Frontend**: Deployed on **Vercel** as a static Single Page Application with SPA routing rewrites.
+- **Backend**: Deployed on a Node.js hosting platform (e.g. **Render**, **Railway**, **Fly.io**, **AWS**, or **VPS**) connected to MongoDB Atlas.
+- **Communication**: The frontend communicates directly with the backend API via the `VITE_API_BASE_URL` environment variable.
+
+### 1. Backend Deployment (Render / Railway / Fly.io)
+1. Deploy the `backend/` directory to your hosting provider.
+2. Set the required production environment variables:
+   - `PORT`: Port assigned by host (or 5001)
+   - `MONGODB_URI`: MongoDB Atlas connection string
+   - `JWT_SECRET`: Strong random secret key
+   - `CORS_ORIGIN`: Your Vercel frontend URL (e.g. `https://task-manager-gilt-one-15.vercel.app`)
+3. Verify backend health endpoint at `https://<your-backend-domain>/api/health`.
+
+### 2. Frontend Deployment (Vercel)
+1. Import the repository in Vercel.
+2. Configure Project Settings:
+   - **Root Directory**: `frontend` (or leave as root if using monorepo settings)
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+   - **Install Command**: `npm install`
+3. Add Environment Variables in Vercel Project Settings:
+   - `VITE_API_BASE_URL`: `https://<your-backend-domain>/api` (e.g. `https://task-manager-api.onrender.com/api`)
+4. Deploy / Redeploy to apply the environment variables.
