@@ -56,7 +56,7 @@ export const Sidebar = ({
             {isOpen && (
               <div className="min-w-0 flex-1">
                 <h2 className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
-                  TaskFlow Space
+                  Taskie Workspace
                 </h2>
                 <p className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
                   {user?.email || 'user@workspace'}

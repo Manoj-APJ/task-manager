@@ -10,8 +10,8 @@ export const BoardView = ({
   onOpenCreateModal
 }) => {
   const columns = [
-    { id: 'Todo', title: 'To-do', countColor: 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300' },
-    { id: 'In Progress', title: 'In progress', countColor: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
+    { id: 'Todo', title: 'To Do', countColor: 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300' },
+    { id: 'In Progress', title: 'In Progress', countColor: 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300' },
     { id: 'Done', title: 'Completed', countColor: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' }
   ];
 
@@ -142,7 +142,7 @@ export const BoardView = ({
               className="mt-3 w-full flex items-center gap-1.5 px-2 py-1.5 rounded-sm text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New</span>
+              <span>New Task</span>
             </button>
           </div>
         );

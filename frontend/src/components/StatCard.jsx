@@ -35,7 +35,7 @@ export const StatCard = ({
   const Icon = config.icon;
 
   // Format title to sentence case
-  const formattedTitle = title.charAt(0).toUpperCase() + title.slice(1).toLowerCase();
+  const formattedTitle = title.charAt(0).toUpperCase() + title.slice(1);
 
   return (
     <div
@@ -48,13 +48,13 @@ export const StatCard = ({
           onClick?.();
         }
       }}
-      className={`group relative bg-white dark:bg-[#202020] border p-4.5 rounded-xl shadow-xs transition-all duration-150 cursor-pointer select-none text-left focus:outline-none ${
+      className={`group relative bg-white dark:bg-[#202020] border p-4 sm:p-5 rounded-xl shadow-xs transition-all duration-150 cursor-pointer select-none text-left focus:outline-none flex flex-col justify-between h-full min-h-[110px] ${
         isSelected
           ? `${config.activeBorder} bg-zinc-50/80 dark:bg-[#252525] shadow-sm`
           : 'border-[#e9e9e8] dark:border-[#2f2f2f] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50/50 dark:hover:bg-[#242424]'
       }`}
     >
-      {/* Top Row: Icon + Title + (Active Badge or Percentage) */}
+      {/* Top Row: Icon + Title + (Active / Percentage Badge) */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${config.iconBg}`}>
@@ -80,29 +80,17 @@ export const StatCard = ({
         </div>
       </div>
 
-      {/* Main Metric Value */}
-      <div className="mt-3 flex items-baseline justify-between">
-        <span className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white font-mono">
+      {/* Main Metric Value and Subtitle in consistent layout */}
+      <div className="mt-3 space-y-1">
+        <div className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white font-mono leading-none">
           {value}
-        </span>
-      </div>
-
-      {/* Mini Progress Bar for Completed card */}
-      {percentage !== undefined && (
-        <div className="mt-2.5 w-full bg-zinc-100 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-          <div
-            className="bg-emerald-500 dark:bg-emerald-400 h-full rounded-full transition-all duration-500 ease-out"
-            style={{ width: `${Math.min(100, Math.max(0, percentage))}%` }}
-          />
         </div>
-      )}
-
-      {/* Subtitle with improved contrast */}
-      {subtitle && (
-        <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">
-          {subtitle}
-        </p>
-      )}
+        {subtitle && (
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium truncate pt-1">
+            {subtitle}
+          </p>
+        )}
+      </div>
     </div>
   );
 };

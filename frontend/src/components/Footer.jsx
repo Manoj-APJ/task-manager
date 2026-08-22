@@ -5,16 +5,15 @@ export const Footer = () => {
   return (
     <footer className="mt-16 pt-8 pb-12 border-t border-[#e9e9e8] dark:border-[#2f2f2f] text-center select-none">
       <div className="max-w-xl mx-auto space-y-3 px-4">
-        {/* Tagline */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f7f6f3] dark:bg-[#202020] border border-[#e9e9e8] dark:border-[#2f2f2f] text-[11px] font-medium text-zinc-600 dark:text-zinc-400 italic">
-          <Sparkles className="w-3 h-3 text-amber-500 flex-shrink-0" />
-          <span>&ldquo;What gets measured gets improved&rdquo;</span>
-        </div>
+        {/* Quote with matched, elegant typography */}
+        <p className="text-xs text-zinc-400 dark:text-zinc-500 font-normal">
+          &ldquo;What gets measured gets improved.&rdquo;
+        </p>
 
-        {/* Creator Attribution & GitHub Link */}
+        {/* Creator Attribution & View Source Code Link */}
         <div className="flex items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
           <span>Made with</span>
-          <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 animate-pulse inline" />
+          <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline" />
           <span>by</span>
           <span className="font-semibold text-zinc-900 dark:text-white">Manoj</span>
           <span className="text-zinc-300 dark:text-zinc-700">&bull;</span>
@@ -22,16 +21,16 @@ export const Footer = () => {
             href="https://github.com/manojrules/task_manager"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-zinc-700 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline transition-colors"
+            className="inline-flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:underline transition-colors"
           >
             <Github className="w-3.5 h-3.5" />
-            <span>GitHub Repository</span>
+            <span>View Source Code</span>
           </a>
         </div>
 
-        {/* System Version */}
-        <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
-          TaskFlow Workspace v1.0.0 &bull; MERN Stack Architecture
+        {/* Brand Version */}
+        <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          Taskie &bull; v1.0.0
         </p>
       </div>
     </footer>

@@ -68,7 +68,7 @@ export const SignupPage = () => {
             ⚡
           </div>
           <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-            Create your TaskFlow workspace
+            Create your Taskie workspace
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Free forever. No credit card required.

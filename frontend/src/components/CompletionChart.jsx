@@ -24,7 +24,7 @@ const CustomTooltip = ({ active, payload, label }) => {
       <div className="bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-zinc-700 dark:border-zinc-300 px-3 py-2 rounded shadow-lg text-[11px]">
         <p className="font-medium text-zinc-400 dark:text-zinc-500 mb-0.5">{formattedDate}</p>
         <p className="font-bold text-sm font-mono">
-          {payload[0].value} {payload[0].value === 1 ? 'completed' : 'completed'}
+          {payload[0].value} {payload[0].value === 1 ? 'task completed' : 'tasks completed'}
         </p>
       </div>
     );
@@ -53,10 +53,10 @@ export const CompletionChart = ({ data = [] }) => {
           <span className="text-base">📊</span>
           <div>
             <h3 className="text-xs font-semibold text-zinc-900 dark:text-white">
-              7-Day Activity Stream
+              Weekly Activity
             </h3>
             <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
-              Tasks marked as complete grouped by day
+              Tasks completed in the past 7 days
             </p>
           </div>
         </div>

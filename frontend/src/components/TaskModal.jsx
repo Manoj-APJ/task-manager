@@ -82,10 +82,10 @@ export const TaskModal = ({ isOpen, onClose, onSubmit, initialData = null }) => 
         {/* Top Controls Bar */}
         <div className="flex items-center justify-between px-6 py-3 border-b border-[#e9e9e8] dark:border-[#2f2f2f] text-xs text-zinc-400">
           <div className="flex items-center gap-1.5 font-mono text-[11px]">
-            <span>TaskFlow</span>
+            <span>Taskie</span>
             <span>/</span>
             <span className="text-zinc-700 dark:text-zinc-300 font-medium">
-              {isEditing ? 'Edit Page' : 'New Page'}
+              {isEditing ? 'Edit Task' : 'New Task'}
             </span>
           </div>
           <button
@@ -96,7 +96,7 @@ export const TaskModal = ({ isOpen, onClose, onSubmit, initialData = null }) => 
           </button>
         </div>
 
-        {/* Notion Page Body Form */}
+        {/* Task Body Form */}
         <form onSubmit={handleSubmit} className="p-8 space-y-6">
           {error && (
             <div className="flex items-center gap-2 p-3 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs border border-rose-200 dark:border-rose-900/60 font-medium">
@@ -105,22 +105,22 @@ export const TaskModal = ({ isOpen, onClose, onSubmit, initialData = null }) => 
             </div>
           )}
 
-          {/* Page Icon & Title Input */}
+          {/* Task Icon & Title Input */}
           <div className="space-y-2">
-            <div className="text-3xl">📄</div>
+            <div className="text-3xl">📝</div>
             <input
-              id="notion-task-title-input"
+              id="task-title-input"
               type="text"
               required
               autoFocus
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Untitled"
+              placeholder="What needs to be done?"
               className="w-full text-2xl font-bold text-zinc-900 dark:text-white placeholder-zinc-300 dark:placeholder-zinc-600 bg-transparent border-none focus:outline-none focus:ring-0 p-0"
             />
           </div>
 
-          {/* Notion Properties Grid */}
+          {/* Task Properties Grid */}
           <div className="border-y border-[#e9e9e8] dark:border-[#2f2f2f] py-3 space-y-2.5 text-xs">
             {/* Status Property */}
             <div className="grid grid-cols-3 items-center">
@@ -181,13 +181,13 @@ export const TaskModal = ({ isOpen, onClose, onSubmit, initialData = null }) => 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs text-zinc-400 dark:text-zinc-500 mb-1">
               <FileText className="w-3.5 h-3.5" />
-              <span>Notes & Details</span>
+              <span>Description</span>
             </div>
             <textarea
               rows={4}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Type notes, descriptions, or subtasks here..."
+              placeholder="Add notes, details, or steps..."
               className="w-full p-3 rounded-md bg-[#f7f6f3]/50 dark:bg-[#191919]/50 border border-[#e9e9e8] dark:border-[#2f2f2f] text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 resize-none transition-all"
             />
           </div>
@@ -206,7 +206,7 @@ export const TaskModal = ({ isOpen, onClose, onSubmit, initialData = null }) => 
               disabled={submitting}
               className="px-4 py-1.5 rounded-sm bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold shadow-xs disabled:opacity-50 transition-all"
             >
-              {submitting ? 'Saving...' : isEditing ? 'Save' : 'Create Task'}
+              {submitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Task'}
             </button>
           </div>
         </form>

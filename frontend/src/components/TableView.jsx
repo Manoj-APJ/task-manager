@@ -113,7 +113,7 @@ export const TableView = ({
       {/* Table Header Row */}
       <div className="grid grid-cols-12 px-4 py-2 border-b border-[#e9e9e8] dark:border-[#2f2f2f] bg-[#fbfbfa] dark:bg-[#191919] text-[11px] font-medium text-zinc-500 dark:text-zinc-400 select-none">
         <div className="col-span-6 sm:col-span-5 flex items-center gap-2">
-          <span>Aa Name</span>
+          <span>Task Title</span>
         </div>
 
         <div className="col-span-3 sm:col-span-2 flex items-center gap-1.5">
@@ -156,7 +156,7 @@ export const TableView = ({
               <Inbox className="w-5 h-5" />
             </div>
             <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">No tasks found</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Click '+ New task' below or create a task from the sidebar.</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Click '+ New Task' above or below to create your first task.</p>
           </div>
         ) : (
           sortedTasks.map(task => {
@@ -246,10 +246,10 @@ export const TableView = ({
       {/* Inline "+ New Task" row */}
       <button
         onClick={onOpenCreateModal}
-        className="w-full flex items-center gap-2 px-4 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-[#f7f6f3] dark:hover:bg-[#262626] transition-colors border-t border-[#e9e9e8] dark:border-[#2f2f2f]"
+        className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white hover:bg-[#f7f6f3] dark:hover:bg-[#262626] transition-colors border-t border-[#e9e9e8] dark:border-[#2f2f2f]"
       >
         <Plus className="w-3.5 h-3.5" />
-        <span>New</span>
+        <span>New Task</span>
       </button>
     </div>
   );

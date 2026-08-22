@@ -16,11 +16,8 @@ export const Navbar = () => {
             <CheckSquare className="w-5 h-5" />
           </div>
           <div>
-            <span className="text-lg font-bold bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700 dark:from-indigo-400 dark:to-indigo-300 bg-clip-text text-transparent">
-              TaskFlow
-            </span>
-            <span className="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200/50 dark:border-indigo-800/50">
-              Pro
+            <span className="text-lg font-bold bg-gradient-to-r from-zinc-900 to-zinc-700 dark:from-white dark:to-zinc-300 bg-clip-text text-transparent">
+              Taskie
             </span>
           </div>
         </div>

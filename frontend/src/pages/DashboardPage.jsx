@@ -9,6 +9,7 @@ import { Toast } from '../components/Toast';
 import { Footer } from '../components/Footer';
 import { StatCardSkeleton, ChartSkeleton } from '../components/Skeletons';
 import { useDebounce } from '../hooks/useDebounce';
+import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../api/client';
 import {
   Search,
@@ -25,6 +26,19 @@ import {
 } from 'lucide-react';
 
 export const DashboardPage = () => {
+  const { user } = useAuth();
+
+  // Extract clean display name
+  const userName = React.useMemo(() => {
+    if (user?.name) return user.name;
+    if (user?.email) {
+      const localPart = user.email.split('@')[0];
+      const clean = localPart.split(/[._-]/)[0];
+      return clean.charAt(0).toUpperCase() + clean.slice(1);
+    }
+    return 'there';
+  }, [user]);
+
   // Sidebar State
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -271,24 +285,24 @@ export const DashboardPage = () => {
         stats={summary}
       />
 
-      {/* Main Notion Canvas */}
+      {/* Main Canvas */}
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-y-auto">
-        {/* Top Breadcrumb Bar */}
-        <header className="sticky top-0 z-30 h-11 bg-white/80 dark:bg-[#191919]/80 backdrop-blur-xs border-b border-[#e9e9e8] dark:border-[#2f2f2f] px-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 select-none">
+        {/* Top Breadcrumb Bar - Consistent h-14 matching sidebar */}
+        <header className="sticky top-0 z-30 h-14 bg-white/80 dark:bg-[#191919]/80 backdrop-blur-xs border-b border-[#e9e9e8] dark:border-[#2f2f2f] px-4 sm:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-2.5 select-none">
             {!isSidebarOpen && (
               <button
                 onClick={() => setIsSidebarOpen(true)}
-                className="p-1 rounded-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                 title="Open Sidebar"
               >
                 <Menu className="w-4 h-4" />
               </button>
             )}
             <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
-              <span>TaskFlow</span>
+              <span>Taskie</span>
               <span>/</span>
-              <span className="text-zinc-800 dark:text-zinc-200 font-semibold">Mission Control</span>
+              <span className="text-zinc-800 dark:text-zinc-200 font-semibold">Hi, {userName}</span>
               <span>/</span>
               <span className="text-zinc-500 capitalize">{activeTab}</span>
             </div>
@@ -306,22 +320,22 @@ export const DashboardPage = () => {
             />
           )}
 
-          {/* Creative Page Header with Integrated Search and "+ New Task" Button Alongside */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-[#e9e9e8] dark:border-[#2f2f2f] select-none">
+          {/* Page Header with Integrated Search and "+ New Task" Button */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-[#e9e9e8] dark:border-[#2f2f2f] select-none">
             {/* Title & Description */}
             <div className="space-y-1">
               <div className="text-3xl mb-1 flex items-center gap-2">
-                <span>🎯</span>
+                <span>👋</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-                Mission Control
+                Hi, {userName}
               </h1>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Coordinate your daily focus, track milestones, and elevate team productivity.
+                Organize, track, and complete your tasks with ease.
               </p>
             </div>
 
-            {/* Search and Action Bar positioned right beside the Title */}
+            {/* Search and Action Bar */}
             <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
               {/* Search input with ⌘K Badge */}
               <div className="relative flex-1 sm:flex-initial">
@@ -362,7 +376,7 @@ export const DashboardPage = () => {
           </div>
 
           {/* Interactive Stat Cards: Clicking filters the workspace */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
             {analyticsLoading ? (
               <>
                 <StatCardSkeleton />
@@ -374,7 +388,7 @@ export const DashboardPage = () => {
                 <StatCard
                   title="Total tasks"
                   value={summary?.total ?? 0}
-                  subtitle="Click to view all tasks"
+                  subtitle="All tasks in workspace"
                   type="total"
                   isSelected={filterPreset === 'all'}
                   onClick={() => handleStatCardClick('all')}
@@ -382,7 +396,7 @@ export const DashboardPage = () => {
                 <StatCard
                   title="Completed"
                   value={summary?.completed ?? 0}
-                  subtitle="Click to view completed tasks"
+                  subtitle="Tasks marked as done"
                   type="completed"
                   percentage={summary?.completionPercentage ?? 0}
                   isSelected={filterPreset === 'done'}
@@ -391,7 +405,7 @@ export const DashboardPage = () => {
                 <StatCard
                   title="Pending today"
                   value={summary?.pendingToday ?? 0}
-                  subtitle="Click to view tasks due today"
+                  subtitle="Tasks due today"
                   type="pendingToday"
                   isSelected={filterPreset === 'today'}
                   onClick={() => handleStatCardClick('today')}

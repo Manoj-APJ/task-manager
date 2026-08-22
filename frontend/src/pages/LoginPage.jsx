@@ -55,10 +55,10 @@ export const LoginPage = () => {
             ⚡
           </div>
           <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
-            Log in to TaskFlow
+            Log in to Taskie
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Think, organize, and track tasks in one workspace
+            Think, organize, and track your tasks in one workspace
           </p>
         </div>
 
