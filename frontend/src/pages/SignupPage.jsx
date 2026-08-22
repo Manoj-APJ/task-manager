@@ -140,7 +140,7 @@ export const SignupPage = () => {
             </button>
           </form>
 
-          <div className="text-center pt-2 border-t border-[#e9e9e8] dark:border-[#2f2f2f]">
+          <div className="text-center pt-2 border-t border-[#e9e9e8] dark:border-[#2f2f2f] space-y-1">
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Already have an account?{' '}
               <Link
@@ -148,6 +148,15 @@ export const SignupPage = () => {
                 className="font-semibold text-zinc-900 dark:text-zinc-100 underline hover:text-zinc-600"
               >
                 Log in
+              </Link>
+            </p>
+            <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              Want to preview first?{' '}
+              <Link
+                to="/login"
+                className="font-medium text-zinc-700 dark:text-zinc-300 underline hover:text-zinc-900"
+              >
+                Try the Demo
               </Link>
             </p>
           </div>

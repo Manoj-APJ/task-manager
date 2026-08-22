@@ -16,7 +16,7 @@ const generateToken = (userId) => {
 // @desc    Register a new user
 // @route   POST /api/auth/signup
 const signup = asyncHandler(async (req, res, next) => {
-  const { email, password } = req.body;
+  const { name, email, password } = req.body;
 
   if (!email || !emailRegex.test(email.trim())) {
     return next(new AppError('Please provide a valid email address', 400, 'INVALID_EMAIL'));
@@ -37,6 +37,7 @@ const signup = asyncHandler(async (req, res, next) => {
   const passwordHash = await bcrypt.hash(password, salt);
 
   const user = await User.create({
+    name: name ? name.trim() : '',
     email: normalizedEmail,
     passwordHash
   });
@@ -47,6 +48,7 @@ const signup = asyncHandler(async (req, res, next) => {
     token,
     user: {
       id: user._id,
+      name: user.name || '',
       email: user.email,
       createdAt: user.createdAt
     }
@@ -80,6 +82,7 @@ const login = asyncHandler(async (req, res, next) => {
     token,
     user: {
       id: user._id,
+      name: user.name || '',
       email: user.email,
       createdAt: user.createdAt
     }
@@ -96,6 +99,7 @@ const getMe = asyncHandler(async (req, res, next) => {
   res.status(200).json({
     user: {
       id: user._id,
+      name: user.name || '',
       email: user.email,
       createdAt: user.createdAt
     }
