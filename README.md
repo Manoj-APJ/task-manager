@@ -1,195 +1,375 @@
-﻿# TaskFlow — Modern MERN Stack Task Management System
+# Taskie — Task Manager
 
-A full-stack, responsive Task Management System built with the **MERN** stack (MongoDB Atlas, Express.js, React, Node.js), featuring JWT authentication, real-time analytics aggregation with Recharts, optimistic UI updates, debounced search, dark mode, and responsive UX.
+A MERN stack task management app. Create tasks, filter by status or priority, and see a chart of how many tasks you completed each day.
+
+**Live demo:** https://task-manager-gilt-one-15.vercel.app
 
 ---
 
-## Tech Stack
+## Table of Contents
 
-- **Frontend**: React 18, Vite, Tailwind CSS, Recharts, Lucide React, React Router DOM v6
-- **Backend**: Node.js, Express.js, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, CORS, Dotenv
-- **Database**: MongoDB Atlas (or local MongoDB)
-- **State & Data Fetching**: React Context (`AuthContext`, `ThemeContext`), `useState`, `useEffect`, and custom `useApi` hook
+1. [Features](#features)
+2. [Tech stack](#tech-stack)
+3. [Project structure](#project-structure)
+4. [Getting started](#getting-started)
+5. [Environment variables](#environment-variables)
+6. [API reference](#api-reference)
+7. [Design choices](#design-choices)
+8. [Deployment](#deployment)
 
 ---
 
 ## Features
 
-### Backend
-- **User Authentication**: Secure signup and login with email regex validation, bcrypt password hashing (min 8 characters), and 7-day signed JWT tokens.
-- **Task Management**: Full CRUD endpoints scoped strictly to authenticated users (`req.userId`), preventing unauthorized access or modifications.
-- **Compound Database Indexes**: Optimized queries on `{ userId, status }`, `{ userId, priority }`, `{ userId, dueDate }`, and `{ userId, createdAt }`.
-- **Aggregation Analytics**:
-  - `GET /api/tasks/analytics/summary`: Computes total tasks, completed, pending, completion percentage, and tasks pending today using a MongoDB `$facet` aggregation pipeline.
-  - `GET /api/tasks/analytics/daily?days=7`: Groups completed tasks by completion date over the past 7 days via MongoDB aggregation pipeline with zero-filled missing days for clean charts.
-- **Global Error Handling**: Standardized error shape `{ error: { message, code } }` with Mongoose and JWT error handlers.
-
-### Frontend
-- **Polished Aesthetics & Dark Mode**: Modern glassmorphic cards, gradients, smooth transitions, and persistent dark/light mode toggle.
-- **7-Day Completion Bar Chart**: Interactive daily completion bar chart with customized tooltips and responsive container.
-- **Optimistic UI Updates**: Instant status toggle and deletion updates that rollback seamlessly with an alert toast on API errors.
-- **Client-Side Quick Sorting**: Sorting by Due Date, Priority, or Created At instantly re-sorts loaded tasks client-side without refetching.
-- **Debounced Search**: 300ms debounce on title search to prevent unnecessary API overhead.
-- **Skeleton Loading Screens**: Polished skeleton loaders for statistics cards, chart, and task items instead of jarring spinners.
-- **Responsive Layout**: Mobile-first design tested across mobile (~375px) and desktop (~1280px+).
+- Sign up and log in with email and password.
+- Create, edit, and delete tasks with a title, description, status, priority, and due date.
+- Filter tasks by status (`Todo`, `In Progress`, `Done`) or priority (`Low`, `Medium`, `High`). Search by title.
+- Switch between a **Table view** and a **Board (Kanban) view**.
+- Toggle a task as done — the UI updates immediately without waiting for the server (optimistic update).
+- **Analytics view** — a bar chart showing how many tasks you completed per day over the last 7 days.
 
 ---
 
-## Project Structure
+## Tech stack
+
+| Layer | What's used |
+|---|---|
+| Frontend | React 18, Vite, Tailwind CSS, Recharts, React Router v6 |
+| Backend | Node.js, Express.js, Mongoose |
+| Database | MongoDB Atlas (or local MongoDB) |
+| Auth | JWT, bcrypt |
+
+---
+
+## Project structure
 
 ```
-task_manager/
+task-manager/
 ├── backend/
-│   ├── src/
-│   │   ├── config/
-│   │   │   └── db.js                 # MongoDB connection logic
-│   │   ├── controllers/
-│   │   │   ├── authController.js     # Signup, Login, Me handlers
-│   │   │   ├── taskController.js     # Task CRUD & toggle complete handlers
-│   │   │   └── analyticsController.js# Aggregation summary & daily analytics
-│   │   ├── middleware/
-│   │   │   ├── authMiddleware.js     # JWT verification middleware
-│   │   │   └── errorMiddleware.js    # Global error handler & AppError
-│   │   ├── models/
-│   │   │   ├── User.js               # User model with email format validation
-│   │   │   └── Task.js               # Task model with enums and compound indexes
-│   │   ├── routes/
-│   │   │   ├── authRoutes.js         # /api/auth routes
-│   │   │   ├── taskRoutes.js         # /api/tasks routes
-│   │   │   └── analyticsRoutes.js    # /api/tasks/analytics routes
-│   │   └── server.js                 # Express app initialization
-│   ├── .env.example                  # Sample environment variables
-│   ├── .env                          # Local environment variables
-│   └── package.json
+│   └── src/
+│       ├── config/db.js                  # MongoDB connection
+│       ├── controllers/
+│       │   ├── authController.js         # Signup, login, get profile
+│       │   ├── taskController.js         # CRUD + toggle complete
+│       │   └── analyticsController.js    # Summary stats + daily counts
+│       ├── middleware/
+│       │   ├── authMiddleware.js         # JWT verification
+│       │   └── errorMiddleware.js        # Central error handler
+│       ├── models/
+│       │   ├── User.js
+│       │   └── Task.js                   # Task schema + compound indexes
+│       ├── routes/
+│       │   ├── authRoutes.js
+│       │   ├── taskRoutes.js
+│       │   └── analyticsRoutes.js
+│       └── server.js
 ├── frontend/
-│   ├── src/
-│   │   ├── api/
-│   │   │   └── client.js             # API fetch wrapper with Bearer token injection
-│   │   ├── components/
-│   │   │   ├── CompletionChart.jsx   # Recharts 7-day daily completed bar chart
-│   │   │   ├── FilterBar.jsx         # Status, priority dropdowns, debounced search
-│   │   │   ├── Navbar.jsx            # Header with user pill, dark mode, logout
-│   │   │   ├── Skeletons.jsx         # Loading skeleton placeholders
-│   │   │   ├── StatCard.jsx          # Metric cards (Total, Completed, Pending Today)
-│   │   │   ├── TaskItem.jsx          # Task row with optimistic checkbox and badges
-│   │   │   ├── TaskList.jsx          # Table with client-side sort & pagination
-│   │   │   ├── TaskModal.jsx         # Unified Create/Edit task modal form
-│   │   │   └── Toast.jsx             # Notification banners
-│   │   ├── context/
-│   │   │   ├── AuthContext.jsx       # Global auth state & session validator
-│   │   │   └── ThemeContext.jsx      # Dark/light theme state
-│   │   ├── hooks/
-│   │   │   ├── useApi.js             # Custom data-fetching hook
-│   │   │   └── useDebounce.js        # Debounce hook (300ms)
-│   │   ├── pages/
-│   │   │   ├── DashboardPage.jsx     # Main protected dashboard
-│   │   │   ├── LoginPage.jsx         # Login screen
-│   │   │   └── SignupPage.jsx        # Registration screen
-│   │   ├── App.jsx                   # React Router route definitions
-│   │   ├── index.css                 # Tailwind CSS styles & design tokens
-│   │   └── main.jsx                  # React DOM mount point
-│   ├── index.html
-│   ├── tailwind.config.js
-│   ├── vite.config.js
-│   └── package.json
+│   └── src/
+│       ├── api/client.js                 # fetch wrapper — injects auth header
+│       ├── components/
+│       │   ├── BoardView.jsx             # Kanban columns
+│       │   ├── CompletionChart.jsx       # 7-day bar chart
+│       │   ├── Sidebar.jsx
+│       │   ├── StatCard.jsx              # Total / completed / pending today cards
+│       │   ├── TableView.jsx
+│       │   ├── TaskModal.jsx             # Create + edit modal
+│       │   ├── Toast.jsx
+│       │   └── Skeletons.jsx             # Loading placeholders
+│       ├── context/
+│       │   ├── AuthContext.jsx           # Token + user state
+│       │   └── ThemeContext.jsx          # Dark / light mode
+│       ├── hooks/
+│       │   ├── useApi.js
+│       │   └── useDebounce.js            # 300 ms delay for search
+│       └── pages/
+│           ├── DashboardPage.jsx
+│           ├── LoginPage.jsx
+│           └── SignupPage.jsx
+├── vercel.json
 └── README.md
 ```
 
 ---
 
-## API Reference
+## Getting started
 
-### Auth Endpoints (`/api/auth`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/signup` | Register new user with email and password (min 8 chars). Returns JWT and user object. |
-| `POST` | `/login` | Authenticate user with email and password. Returns JWT and user object. |
-| `GET` | `/me` | Retrieve authenticated user profile (Protected). |
+**Prerequisites:** Node.js v18+, and a MongoDB Atlas account or local MongoDB.
 
-### Task Endpoints (`/api/tasks`)
-*All task routes require Bearer token in the `Authorization` header.*
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/` | Create a new task (`title`, `description`, `status`, `priority`, `dueDate`). |
-| `GET` | `/` | List tasks with query params (`status`, `priority`, `search`, `page`, `limit`, `sortBy`, `order`). |
-| `PUT` | `/:id` | Update task fields (verifies ownership before modification). |
-| `DELETE` | `/:id` | Delete task (verifies ownership before removal). |
-| `PATCH` | `/:id/complete` | Toggle task completion status (`Done` <-> `Todo`) and manage `completedAt`. |
-
-### Analytics Endpoints (`/api/tasks/analytics`)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/summary` | Returns `{ total, completed, pending, completionPercentage, pendingToday }` via MongoDB aggregation. |
-| `GET` | `/daily?days=7` | Returns array of `{ date: "YYYY-MM-DD", completedCount }` for the last N days. |
-
----
-
-## Getting Started
-
-### 1. Prerequisites
-- Node.js (v18+)
-- MongoDB Atlas account (free M0 tier) or local MongoDB instance
-
-### 2. Environment Setup
-
-#### Backend Configuration
-Copy `.env.example` to `.env` in the `backend/` directory:
 ```bash
-cp backend/.env.example backend/.env
-```
-
-Configure `backend/.env`:
-```env
-PORT=5000
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/task_manager?retryWrites=true&w=majority
-JWT_SECRET=your_secure_jwt_secret_key_here
-```
-
-### 3. Running Locally
-
-#### Start the Backend Server:
-```bash
+# 1. Backend
 cd backend
 npm install
-npm run dev
-```
-Backend will start on `http://localhost:5000`.
+cp .env.example .env   # fill in the values below
+npm run dev            # http://localhost:5000
 
-#### Start the Frontend Application:
-```bash
+# 2. Frontend (new terminal)
 cd frontend
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
 ```
-Frontend will be available at `http://localhost:3000`.
-
 
 ---
 
-## Deployment & Production Configuration
+## Environment variables
 
-### Architecture Overview
-- **Frontend**: Deployed on **Vercel** as a static Single Page Application with SPA routing rewrites.
-- **Backend**: Deployed on a Node.js hosting platform (e.g. **Render**, **Railway**, **Fly.io**, **AWS**, or **VPS**) connected to MongoDB Atlas.
-- **Communication**: The frontend communicates directly with the backend API via the `VITE_API_BASE_URL` environment variable.
+### `backend/.env`
 
-### 1. Backend Deployment (Render / Railway / Fly.io)
-1. Deploy the `backend/` directory to your hosting provider.
-2. Set the required production environment variables:
-   - `PORT`: Port assigned by host (or 5001)
-   - `MONGODB_URI`: MongoDB Atlas connection string
-   - `JWT_SECRET`: Strong random secret key
-   - `CORS_ORIGIN`: Your Vercel frontend URL (e.g. `https://task-manager-gilt-one-15.vercel.app`)
-3. Verify backend health endpoint at `https://<your-backend-domain>/api/health`.
+| Variable | Required | Description |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | Secret used to sign tokens. Use a long random string. |
+| `PORT` | No | Defaults to `5000` |
+| `CORS_ORIGIN` | No | Allowed frontend origin(s), comma-separated. Defaults to localhost and the Vercel URL. |
 
-### 2. Frontend Deployment (Vercel)
-1. Import the repository in Vercel.
-2. Configure Project Settings:
-   - **Root Directory**: `frontend` (or leave as root if using monorepo settings)
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-3. Add Environment Variables in Vercel Project Settings:
-   - `VITE_API_BASE_URL`: `https://<your-backend-domain>/api` (e.g. `https://task-manager-api.onrender.com/api`)
-4. Deploy / Redeploy to apply the environment variables.
+### `frontend/.env`
+
+| Variable | Required | Description |
+|---|---|---|
+| `VITE_API_BASE_URL` | No | Backend API URL, e.g. `https://your-api.onrender.com/api`. If omitted, defaults to `/api`. |
+
+---
+
+## API reference
+
+Protected routes require an `Authorization: Bearer <token>` header.
+
+All errors return:
+```json
+{ "error": { "message": "...", "code": "..." } }
+```
+
+---
+
+### Auth — `/api/auth`
+
+#### `POST /api/auth/signup`
+
+**Body:**
+```json
+{ "name": "Jane", "email": "jane@example.com", "password": "mypassword123" }
+```
+
+- `email` — required, valid format, stored as lowercase
+- `password` — required, min 8 characters, stored as bcrypt hash
+- `name` — optional
+
+**201 response:**
+```json
+{
+  "token": "eyJ...",
+  "user": { "id": "...", "name": "Jane", "email": "jane@example.com", "createdAt": "..." }
+}
+```
+
+**Errors:** `INVALID_EMAIL` (400), `INVALID_PASSWORD` (400), `EMAIL_EXISTS` (400)
+
+---
+
+#### `POST /api/auth/login`
+
+**Body:** `{ "email": "...", "password": "..." }`
+
+**200 response:** same shape as signup.
+
+**Errors:** `MISSING_CREDENTIALS` (400), `INVALID_CREDENTIALS` (401)
+
+> Both "email not found" and "wrong password" return the same `INVALID_CREDENTIALS` error to avoid leaking which emails exist.
+
+---
+
+#### `GET /api/auth/me` 🔒
+
+Returns the current user's profile. Called on app load to validate a stored token.
+
+**200 response:**
+```json
+{ "user": { "id": "...", "name": "...", "email": "...", "createdAt": "..." } }
+```
+
+**Errors:** `UNAUTHORIZED` (401), `TOKEN_EXPIRED` (401), `NOT_FOUND` (404)
+
+---
+
+### Tasks — `/api/tasks` 🔒
+
+All task routes are scoped to the logged-in user.
+
+---
+
+#### `POST /api/tasks`
+
+**Body:**
+```json
+{
+  "title": "Write tests",
+  "description": "...",
+  "status": "Todo",
+  "priority": "High",
+  "dueDate": "2026-08-31"
+}
+```
+
+| Field | Required | Values |
+|---|---|---|
+| `title` | Yes | Non-empty string, max 200 chars |
+| `status` | No | `Todo` (default), `In Progress`, `Done` |
+| `priority` | No | `Low`, `Medium` (default), `High` |
+| `dueDate` | No | ISO date string or `null` |
+
+If `status` is `Done`, `completedAt` is set to the current time automatically.
+
+**201 response:** the created task object.
+
+---
+
+#### `GET /api/tasks`
+
+**Query params:**
+
+| Param | Default | Description |
+|---|---|---|
+| `status` | — | `Todo`, `In Progress`, or `Done`. Omit for all. |
+| `priority` | — | `Low`, `Medium`, or `High`. Omit for all. |
+| `search` | — | Case-insensitive title match |
+| `dueToday` | — | `true` to return only incomplete tasks due today |
+| `page` | `1` | Page number |
+| `limit` | `10` | Tasks per page, max 100 |
+| `sortBy` | `createdAt` | `createdAt`, `dueDate`, or `priority` |
+| `order` | `desc` | `asc` or `desc` |
+
+**200 response:**
+```json
+{ "tasks": [...], "totalCount": 42, "page": 1, "totalPages": 3 }
+```
+
+---
+
+#### `PUT /api/tasks/:id`
+
+Send only the fields you want to update.
+
+Changing `status` to `Done` sets `completedAt`. Changing it away from `Done` clears `completedAt`.
+
+**200 response:** the updated task object.
+
+**Errors:** `INVALID_ID` (400), `INVALID_TITLE` (400), `NOT_FOUND` (404)
+
+---
+
+#### `DELETE /api/tasks/:id`
+
+**200 response:** `{ "message": "Task deleted successfully", "id": "..." }`
+
+**Errors:** `INVALID_ID` (400), `NOT_FOUND` (404)
+
+---
+
+#### `PATCH /api/tasks/:id/complete`
+
+Toggles the task between `Done` and `Todo`. No request body needed.
+
+- Not done → sets `status: Done` and records `completedAt`
+- Done → sets `status: Todo` and clears `completedAt`
+
+**200 response:** the updated task object.
+
+---
+
+### Analytics — `/api/tasks/analytics` 🔒
+
+---
+
+#### `GET /api/tasks/analytics/summary`
+
+Returns overall task counts for the stat cards on the dashboard.
+
+**200 response:**
+```json
+{
+  "total": 25,
+  "completed": 10,
+  "pending": 15,
+  "completionPercentage": 40,
+  "pendingToday": 3
+}
+```
+
+`pendingToday` = incomplete tasks whose `dueDate` is today.
+
+---
+
+#### `GET /api/tasks/analytics/daily?days=7`
+
+Returns completed task counts per day for the last N days (max 30). Always returns exactly `days` entries — days with no completions are included with `completedCount: 0`.
+
+**200 response:**
+```json
+[
+  { "date": "2026-08-16", "completedCount": 0 },
+  { "date": "2026-08-17", "completedCount": 2 },
+  ...
+]
+```
+
+---
+
+### Health — `GET /api/health`
+
+Public. Returns server and database status.
+
+```json
+{ "status": "ok", "database": "connected", "timestamp": "..." }
+```
+
+---
+
+### Error codes
+
+| Code | Status | Meaning |
+|---|---|---|
+| `UNAUTHORIZED` | 401 | Token missing or invalid |
+| `TOKEN_EXPIRED` | 401 | Token has expired (7-day lifetime) |
+| `NOT_FOUND` | 404 | Resource not found or belongs to another user |
+| `INVALID_ID` | 400 | URL ID is not a valid MongoDB ObjectId |
+| `VALIDATION_ERROR` | 400 | Mongoose schema validation failed |
+| `DUPLICATE_KEY` | 400 | Unique constraint violated (e.g. email already in use) |
+| `DATABASE_UNAVAILABLE` | 503 | MongoDB not connected |
+
+---
+
+## Design choices
+
+**JWT auth** — tokens are self-contained so the server doesn't need to store session state. Tokens expire after 7 days; an expired token triggers auto-logout on the next page load.
+
+**bcrypt** — passwords are hashed before saving (10 salt rounds). Login errors never say whether the email or password was wrong specifically — that would let someone enumerate registered emails.
+
+**Optimistic UI** — toggling complete or deleting a task updates the UI immediately. The previous state is kept in memory and restored if the server request fails.
+
+**Compound indexes** — the `Task` model indexes `{ userId, status }`, `{ userId, priority }`, `{ userId, dueDate }`, and `{ userId, createdAt }`. Since every query filters by `userId` first, these indexes let MongoDB skip full collection scans.
+
+**`$facet` for analytics** — the summary endpoint gets total, completed, pending, and pendingToday counts in a single MongoDB aggregation query instead of four separate queries.
+
+**Debounced search** — the search input waits 300 ms after you stop typing before hitting the API, so it doesn't fire a request on every keystroke.
+
+**Route order matters** — in `server.js`, `/api/tasks/analytics` is mounted before `/api/tasks`. If it were the other way around, Express would match `analytics` as a task `/:id` and throw an `INVALID_ID` error.
+
+---
+
+## Deployment
+
+### Frontend (Vercel)
+
+1. Import the repo. Set **Root Directory** to `frontend`.
+2. Build command: `npm run build`. Output directory: `dist`.
+3. Add env var: `VITE_API_BASE_URL` = `https://your-backend.com/api`
+4. Deploy.
+
+The `vercel.json` rewrite rule redirects all paths to `index.html` so React Router works on page refresh.
+
+### Backend (Render / Railway / Fly.io)
+
+1. Deploy the `backend/` folder. Start command: `npm start`.
+2. Set env vars: `MONGODB_URI`, `JWT_SECRET`, `CORS_ORIGIN` (your Vercel URL).
+3. Check it's running at `/api/health`.
+
+> On Render's free tier the server sleeps after inactivity. Use a cron ping to `/api/health` every few minutes to keep it awake.
